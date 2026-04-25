@@ -1,2 +1,2 @@
-# Mr.rich
+# Electronix
 Esto es una pagina para el proyecto de aula
