@@ -233,6 +233,7 @@ h6 {
   transition: background-color 0.3s ease;
 }
 
+
 .header .header-bar .header-search .search-btn:hover {
   background-color: color-mix(in srgb, var(--accent-color), black 10%);
 }
@@ -13792,3 +13793,15 @@ section,
     max-height: 200px;
   }
 }
+
+.ayuda {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid #007bff;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}		
+

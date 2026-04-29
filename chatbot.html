@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Chatbot</title>
+  <meta name="description" content="">
+  <meta name="keywords" content="">
+
+  <!-- Favicons -->
+  <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="assets/vendor/drift-zoom/drift-basic.css" rel="stylesheet">
+  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href="assets/css/main.css" rel="stylesheet">
+
+  <style>
+    .chat-container{
+      display: flex;
+      justify-content: flex-end;
+      padding: 20px;
+    }
+    .chatbox {
+      position: fixed;
+      right: 40%;
+      left: 40%;
+      width: 380px; height: 520px;
+      border-radius: 12px; border: 1px solid #ccc;
+      background: #fff; display: flex; flex-direction: column;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 999;
+    }
+    .site-header {
+      background: linear-gradient(90deg, #0066cc, #00ccff);
+      color:#fff; padding:12px; border-radius:12px 12px 0 0;
+      text-align:center; font-weight:bold;
+    }
+    .messages { flex: 1; padding: 10px; overflow-y: auto; }
+    .msg-user, .msg-bot { display:flex; align-items:flex-end; margin:8px; }
+    .bubble {
+      padding: 10px; border-radius: 12px; max-width: 70%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      animation: slideIn 0.3s ease-out;
+    }
+    .msg-user .bubble { background:#dcf8c6; margin-left:auto; }
+    .msg-bot .bubble { background:#f1f0f0; margin-right:auto; }
+    .avatar { width:32px; height:32px; border-radius:50%; margin:0 6px; }
+    .inputArea { display:flex; padding:10px; border-top:1px solid #ccc; }
+    #userInput { flex:1; padding:8px; border:1px solid #ccc; border-radius:5px; }
+    button { padding:8px 12px; margin-left:5px; background:#0066cc; color:#fff; border:none; border-radius:5px; cursor:pointer; }
+    button:hover { background:#004c99; }
+    .quick-buttons { display:flex; gap:5px; flex-wrap:wrap; margin:5px 0; }
+    .quick-buttons button {
+      background: linear-gradient(90deg, #ff7f50, #ff1493);
+      color:#fff; border:none; border-radius:20px;
+      padding:8px 14px; font-weight:bold;
+      transition: transform 0.2s;
+    }
+    .quick-buttons button:hover { transform: scale(1.1); }
+    @keyframes slideIn { from { transform: translateY(20px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+  </style>
+</head>
+<body>
+  
+  <header id="header" class="header position-relative">
+    <!-- Barra de Encabezado -->
+    <div class="header-bar">
+      <div class="container-fluid container-xl">
+        <div class="d-flex align-items-center justify-content-between">
+
+          <!-- Logo -->
+          <a href="index.html" class="logo d-flex align-items-center">
+            <!-- <img src="assets/img/logo.webp" alt=""> -->
+            <h1 class="sitename">Electronix</h1>
+          </a>
+
+          <!-- Búsqueda -->
+          <form class="header-search d-none d-lg-flex">
+            <input type="text" class="search-input" placeholder="Buscar productos, categorías, marcas...">
+            <button class="search-btn" type="submit">
+              <i class="bi bi-search"></i>
+              <span class="d-none d-xl-inline">Buscar</span>
+            </button>
+          </form>
+          
+          <!-- Enlaces Rápidos -->
+          <div class="quick-links d-none d-xl-flex align-items-center">
+            <a href="store-locator.html" class="quick-link">
+              <i class="bi bi-geo-alt"></i>
+              <span>Tiendas</span>
+            </a>
+            <a href="help.html" class="quick-link">
+              <i class="bi bi-question-circle"></i>
+              <span>Ayuda</span>
+            </a>
+          </div>
+
+          <!-- Acciones del Encabezado -->
+          <div class="header-actions d-flex align-items-center">
+
+            <!-- Búsqueda Móvil -->
+            <button class="action-icon mobile-search-toggle d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobileSearch" aria-expanded="false" aria-controls="mobileSearch">
+              <i class="bi bi-search"></i>
+            </button>
+
+            <!-- Cuenta -->
+            <div class="dropdown account-dropdown">
+              <button class="action-icon" data-bs-toggle="dropdown" aria-label="Cuenta">
+                <i class="bi bi-person"></i>
+                <span class="action-label d-none d-md-inline">Cuenta</span>
+              </button>
+              <div class="dropdown-menu account-panel">
+                <div class="account-panel-header">
+                  <h6>¡Bienvenido!</h6>
+                  <p>Inicia sesión para la mejor experiencia</p>
+                </div>
+                <div class="account-panel-auth">
+                  <a href="login.html" class="btn btn-signin">Iniciar Sesión</a>
+                  <a href="register.html" class="btn btn-register">Crear Cuenta</a>
+                </div>
+                <div class="account-panel-links">
+                  <a href="orders.html">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Mis Pedidos</span>
+                  </a>
+                  <a href="returns.html">
+                    <i class="bi bi-arrow-return-left"></i>
+                    <span>Devoluciones y Reembolsos</span>
+                  </a>
+                  <a href="help.html">
+                    <i class="bi bi-question-circle"></i>
+                    <span>Centro de Ayuda</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Carrito -->
+            <div class="dropdown cart-dropdown">
+              <button class="action-icon" data-bs-toggle="dropdown" aria-label="Carrito">
+                <i class="bi bi-cart3"></i>
+                <span class="action-label d-none d-md-inline">Carrito</span>
+                <span class="count-dot">3</span>
+              </button>
+              <div class="dropdown-menu cart-panel">
+                <div class="cart-panel-header">
+                  <h6>Carrito de Compras</h6>
+                  <span class="item-count">3 artículos</span>
+                </div>
+                <div class="cart-panel-body">
+                  <!-- Artículo 1 -->
+                  <div class="cart-item">
+                    <div class="cart-item-img">
+                      <img src="assets/img/product/product-1.webp" alt="Producto" class="img-fluid">
+                    </div>
+                    <div class="cart-item-info">
+                      <h6>Bolso Bandolera de Cuero</h6>
+                      <span class="cart-item-variant">Marrón / Talla Única</span>
+                      <div class="cart-item-meta">
+                        <span class="cart-item-price">$124.00</span>
+                        <span class="cart-item-qty">Cant: 1</span>
+                      </div>
+                    </div>
+                    <button class="cart-item-remove" aria-label="Eliminar artículo">
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                  </div>
+
+                  <!-- Artículo 2 -->
+                  <div class="cart-item">
+                    <div class="cart-item-img">
+                      <img src="assets/img/product/product-2.webp" alt="Producto" class="img-fluid">
+                    </div>
+                    <div class="cart-item-info">
+                      <h6>Camiseta Mezcla de Algodón</h6>
+                      <span class="cart-item-variant">Blanco / M</span>
+                      <div class="cart-item-meta">
+                        <span class="cart-item-price">$29.00</span>
+                        <span class="cart-item-qty">Cant: 2</span>
+                      </div>
+                    </div>
+                    <button class="cart-item-remove" aria-label="Eliminar artículo">
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                  </div>
+
+                  <!-- Artículo 3 -->
+                  <div class="cart-item">
+                    <div class="cart-item-img">
+                      <img src="assets/img/product/product-3.webp" alt="Producto" class="img-fluid">
+                    </div>
+                    <div class="cart-item-info">
+                      <h6>Zapatillas Running Pro</h6>
+                      <span class="cart-item-variant">Negro / 42</span>
+                      <div class="cart-item-meta">
+                        <span class="cart-item-price">$96.00</span>
+                        <span class="cart-item-qty">Cant: 1</span>
+                      </div>
+                    </div>
+                    <button class="cart-item-remove" aria-label="Eliminar artículo">
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="cart-panel-footer">
+                  <div class="cart-subtotal">
+                    <span>Subtotal</span>
+                    <span class="cart-subtotal-price">$278.00</span>
+                  </div>
+                  <a href="checkout.html" class="btn btn-checkout">Finalizar Compra</a>
+                  <a href="cart.html" class="btn-viewcart">Ver carrito completo →</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Navegación Móvil -->
+            <i class="mobile-nav-toggle d-xl-none bi bi-list me-0"></i>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegación -->
+    <div class="header-nav">
+      <div class="container-fluid container-xl position-relative">
+        <nav id="navmenu" class="navmenu">
+          <ul>
+            <li><a href="index.html" class="active">Inicio</a></li>
+            <li><a href="about.html">Acerca de</a></li>
+            <li><a href="category.html">Categoría</a></li>
+            <li><a href="product-details.html">Detalles del Producto</a></li>
+            <li><a href="cart.html">Carrito</a></li>
+            <li><a href="checkout.html">Finalizar Compra</a></li>
+            <li class="dropdown"><a href="#"><span>Menú Desplegable</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+              <ul>
+                <li><a href="#">Opción 1</a></li>
+                <li class="dropdown"><a href="#"><span>Submenú Profundo</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                  <ul>
+                    <li><a href="#">Opción Profunda 1</a></li>
+                    <li><a href="#">Opción Profunda 2</a></li>
+                    <li><a href="#">Opción Profunda 3</a></li>
+                    <li><a href="#">Opción Profunda 4</a></li>
+                    <li><a href="#">Opción Profunda 5</a></li>
+                  </ul>
+                </li>
+                <li><a href="#">Opción 2</a></li>
+                <li><a href="#">Opción 3</a></li>
+                <li><a href="#">Opción 4</a></li>
+              </ul>
+            </li>
+
+              <!-- Megamenú de Productos 1 -->
+            <li class="products-megamenu-1"><a href="#"><span>Megamenú 1</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+
+              <!-- Vista Móvil del Megamenú 1 -->
+              <ul class="mobile-megamenu">
+
+                <li><a href="#">Productos Destacados</a></li>
+                <li><a href="#">Novedades</a></li>
+                <li><a href="#">Artículos en Oferta</a></li>
+
+                <li class="dropdown"><a href="#"><span>Ropa</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                  <ul>
+                    <li><a href="#">Hombre</a></li>
+                    <li><a href="#">Mujer</a></li>
+                    <li><a href="#">Niños</a></li>
+                    <li><a href="#">Deportiva</a></li>
+                    <li><a href="#">Accesorios</a></li>
+                  </ul>
+                </li>
+
+                <li class="dropdown"><a href="#"><span>Electrónica</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                  <ul>
+                    <li><a href="#">Smartphones</a></li>
+                    <li><a href="#">Portátiles</a></li>
+                    <li><a href="#">Dispositivos de Audio</a></li>
+                    <li><a href="#">Hogar Inteligente</a></li>
+                    <li><a href="#">Accesorios</a></li>
+                  </ul>
+                </li>
+
+                <li class="dropdown"><a href="#"><span>Hogar y Estilo de Vida</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                  <ul>
+                    <li><a href="#">Muebles</a></li>
+                    <li><a href="#">Decoración</a></li>
+                    <li><a href="#">Cocina</a></li>
+                    <li><a href="#">Ropa de Cama</a></li>
+                    <li><a href="#">Iluminación</a></li>
+                  </ul>
+                </li>
+
+                <li class="dropdown"><a href="#"><span>Belleza</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                  <ul>
+                    <li><a href="#">Cuidado de la Piel</a></li>
+                    <li><a href="#">Maquillaje</a></li>
+                    <li><a href="#">Cuidado del Cabello</a></li>
+                    <li><a href="#">Fragancias</a></li>
+                    <li><a href="#">Cuidado Personal</a></li>
+                  </ul>
+                </li>
+
+              </ul><!-- Fin Vista Móvil Megamenú 1 -->
+
+              <!-- Vista Escritorio del Megamenú 1 -->
+              <div class="desktop-megamenu">
+
+                <div class="megamenu-tabs">
+                  <ul class="nav nav-tabs" id="productMegaMenuTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                      <button class="nav-link active" id="featured-tab" data-bs-toggle="tab" data-bs-target="#featured-content-1862" type="button" aria-selected="true" role="tab">Destacados</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                      <button class="nav-link" id="new-tab" data-bs-toggle="tab" data-bs-target="#new-content-1862" type="button" aria-selected="false" tabindex="-1" role="tab">Novedades</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                      <button class="nav-link" id="sale-tab" data-bs-toggle="tab" data-bs-target="#sale-content-1862" type="button" aria-selected="false" tabindex="-1" role="tab">Ofertas</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                      <button class="nav-link" id="category-tab" data-bs-toggle="tab" data-bs-target="#category-content-1862" type="button" aria-selected="false" tabindex="-1" role="tab">Categorías</button>
+                    </li>
+                  </ul>
+                </div>
+
+                <!-- Contenido de las Pestañas -->
+                <div class="megamenu-content tab-content">
+
+                  <!-- Pestaña Destacados -->
+                  <div class="tab-pane fade show active" id="featured-content-1862" role="tabpanel" aria-labelledby="featured-tab">
+                    <div class="product-grid">
+                      <div class="product-card">
+                        <div class="product-image">
+                          <img src="assets/img/product/product-1.webp" alt="Producto Destacado" loading="lazy">
+                        </div>
+                        <div class="product-info">
+                          <h5>Audífonos Premium</h5>
+                          <p class="price">$129.99</p>
+                          <a href="#" class="btn-view">Ver Producto</a>
+                        </div>
+                      </div>
+                      <div class="product-card">
+                        <div class="product-image">
+                          <img src="assets/img/product/product-2.webp" alt="Producto Destacado" loading="lazy">
+                        </div>
+                        <div class="product-info">
+                          <h5>Reloj Inteligente</h5>
+                          <p class="price">$199.99</p>
+                          <a href="#" class="btn-view">Ver Producto</a>
+                        </div>
+                      </div>
+                      <div class="product-card">
+                        <div class="product-image">
+                          <img src="assets/img/product/product-3.webp" alt="Producto Destacado" loading="lazy">
+                        </div>
+                        <div class="product-info">
+                          <h5>Auriculares Inalámbricos</h5>
+                          <p class="price">$89.99</p>
+                          <a href="#" class="btn-view">Ver Producto</a>
+                        </div>
+                      </div>
+                      <div class="product-card">
+                        <div class="product-image">
+                          <img src="assets/img/product/product-4.webp" alt="Producto Destacado" loading="lazy">
+                        </div>
+                        <div class="product-info">
+                          <h5>Altavoz Bluetooth</h5>
+                          <p class="price">$79.99</p>
+                          <a href="#" class="btn-view">Ver Producto</a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Pestaña Novedades -->
+                      <div class="tab-pane fade" id="new-content-1862" role="tabpanel" aria-labelledby="new-tab">
+                        <div class="product-grid">
+                          <div class="product-card">
+                            <div class="product-image">
+                              <img src="assets/img/product/product-5.webp" alt="Nuevo Producto" loading="lazy">
+                              <span class="badge-new">Nuevo</span>
+                            </div>
+                            <div class="product-info">
+                              <h5>Rastreador Fitness</h5>
+                              <p class="price">$69.99</p>
+                              <a href="#" class="btn-view">Ver Producto</a>
+                            </div>
+                          </div>
+                          <div class="product-card">
+                            <div class="product-image">
+                              <img src="assets/img/product/product-6.webp" alt="Nuevo Producto" loading="lazy">
+                              <span class="badge-new">Nuevo</span>
+                            </div>
+                            <div class="product-info">
+                              <h5>Cargador Inalámbrico</h5>
+                              <p class="price">$39.99</p>
+                              <a href="#" class="btn-view">Ver Producto</a>
+                            </div>
+                          </div>
+                          <div class="product-card">
+                            <div class="product-image">
+                              <img src="assets/img/product/product-7.webp" alt="Nuevo Producto" loading="lazy">
+                              <span class="badge-new">Nuevo</span>
+                            </div>
+                            <div class="product-info">
+                              <h5>Juego de Bombillas Inteligentes</h5>
+                              <p class="price">$49.99</p>
+                              <a href="#" class="btn-view">Ver Producto</a>
+                            </div>
+                          </div>
+                          <div class="product-card">
+                            <div class="product-image">
+                              <img src="assets/img/product/product-8.webp" alt="Nuevo Producto" loading="lazy">
+                              <span class="badge-new">Nuevo</span>
+                            </div>
+                            <div class="product-info">
+                              <h5>Batería Portátil</h5>
+                              <p class="price">$59.99</p>
+                              <a href="#" class="btn-view">Ver Producto</a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Pestaña Ofertas -->
+                      <div class="tab-pane fade" id="sale-content-1862" role="tabpanel" aria-labelledby="sale-tab">
+                        <div class="product-grid">
+                          <div class="product-card">
+                            <div class="product-image">
+                              <img src="assets/img/product/product-9.webp" alt="Producto en Oferta" loading="lazy">
+                              <span class="badge-sale">-30%</span>
+                            </div>
+                            <div class="product-info">
+                              <h5>Teclado Inalámbrico</h5>
+                              <p class="price"><span class="original-price">$89.99</span> $62.99</p>
+                              <a href="#" class="btn-view">Ver Producto</a>
+                            </div>
+                          </div>
+                          <div class="product-card">
+                            <div class="product-image">
+                              <img src="assets/img/product/product-10.webp" alt="Producto en Oferta" loading="lazy">
+                              <span class="badge-sale">-25%</span>
+                            </div>
+                            <div class="product-info">
+                              <h5>Mouse Gamer</h5>
+                              <p class="price"><span class="original-price">$59.99</span> $44.99</p>
+                              <a href="#" class="btn-view">Ver Producto</a>
+                            </div>
+                          </div>
+                          <div class="product-card">
+                            <div class="product-image">
+                              <img src="assets/img/product/product-11.webp" alt="Producto en Oferta" loading="lazy">
+                              <span class="badge-sale">-40%</span>
+                            </div>
+                            <div class="product-info">
+                              <h5>Lámpara de Escritorio</h5>
+                              <p class="price"><span class="original-price">$49.99</span> $29.99</p>
+                              <a href="#" class="btn-view">Ver Producto</a>
+                            </div>
+                          </div>
+                          <div class="product-card">
+                            <div class="product-image">
+                              <img src="assets/img/product/product-12.webp" alt="Producto en Oferta" loading="lazy">
+                              <span class="badge-sale">-20%</span>
+                            </div>
+                            <div class="product-info">
+                              <h5>Hub USB-C</h5>
+                              <p class="price"><span class="original-price">$39.99</span> $31.99</p>
+                              <a href="#" class="btn-view">Ver Producto</a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                  <!-- Pestaña Categorías -->
+                  <div class="tab-pane fade" id="category-content-1862" role="tabpanel" aria-labelledby="category-tab">
+                    <div class="category-grid">
+                      <div class="category-column">
+                        <h4>Ropa</h4>
+                        <ul>
+                          <li><a href="#">Hombre</a></li>
+                          <li><a href="#">Mujer</a></li>
+                          <li><a href="#">Niños</a></li>
+                          <li><a href="#">Deportiva</a></li>
+                          <li><a href="#">Accesorios</a></li>
+                        </ul>
+                      </div>
+                      <div class="category-column">
+                        <h4>Electrónica</h4>
+                        <ul>
+                          <li><a href="#">Smartphones</a></li>
+                          <li><a href="#">Portátiles</a></li>
+                          <li><a href="#">Dispositivos de Audio</a></li>
+                          <li><a href="#">Hogar Inteligente</a></li>
+                          <li><a href="#">Accesorios</a></li>
+                        </ul>
+                      </div>
+                      <div class="category-column">
+                        <h4>Hogar y Estilo de Vida</h4>
+                        <ul>
+                          <li><a href="#">Muebles</a></li>
+                          <li><a href="#">Decoración</a></li>
+                          <li><a href="#">Cocina</a></li>
+                          <li><a href="#">Ropa de Cama</a></li>
+                          <li><a href="#">Iluminación</a></li>
+                        </ul>
+                      </div>
+                      <div class="category-column">
+                        <h4>Belleza</h4>
+                        <ul>
+                          <li><a href="#">Cuidado de la Piel</a></li>
+                          <li><a href="#">Maquillaje</a></li>
+                          <li><a href="#">Cuidado del Cabello</a></li>
+                          <li><a href="#">Fragancias</a></li>
+                          <li><a href="#">Cuidado Personal</a></li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <div><!-- Fin Vista Escritorio Megamenú 1 -->
+            </li><!-- Fin Megamenú de Productos 1 -->
+              <!-- Megamenú de Productos 2 -->
+            <li class="products-megamenu-2"><a href="#"><span>Megamenú 2</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+
+                <!-- Vista Móvil del Megamenú 2 -->
+                <ul class="mobile-megamenu">
+
+                  <li><a href="#">Mujer</a></li>
+                  <li><a href="#">Hombre</a></li>
+                  <li><a href="#">Niños</a></li>
+
+                  <li class="dropdown"><a href="#"><span>Ropa</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                    <ul>
+                      <li><a href="#">Camisas y Tops</a></li>
+                      <li><a href="#">Abrigos y Chaquetas</a></li>
+                      <li><a href="#">Ropa Interior</a></li>
+                      <li><a href="#">Sudaderas</a></li>
+                      <li><a href="#">Vestidos</a></li>
+                      <li><a href="#">Trajes de Baño</a></li>
+                    </ul>
+                  </li>
+
+                  <li class="dropdown"><a href="#"><span>Zapatos</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                    <ul>
+                      <li><a href="#">Botas</a></li>
+                      <li><a href="#">Sandalias</a></li>
+                      <li><a href="#">Tacones</a></li>
+                      <li><a href="#">Mocasines</a></li>
+                      <li><a href="#">Pantuflas</a></li>
+                      <li><a href="#">Zapatos Oxford</a></li>
+                    </ul>
+                  </li>
+
+                  <li class="dropdown"><a href="#"><span>Accesorios</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                    <ul>
+                      <li><a href="#">Bolsos</a></li>
+                      <li><a href="#">Gafas</a></li>
+                      <li><a href="#">Sombreros</a></li>
+                      <li><a href="#">Relojes</a></li>
+                      <li><a href="#">Joyería</a></li>
+                      <li><a href="#">Cinturones</a></li>
+                    </ul>
+                  </li>
+
+                  <li class="dropdown"><a href="#"><span>Tallas Especiales</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                    <ul>
+                      <li><a href="#">Talla Grande</a></li>
+                      <li><a href="#">Petite</a></li>
+                      <li><a href="#">Zapatos Anchos</a></li>
+                      <li><a href="#">Zapatos Estrechos</a></li>
+                    </ul>
+                  </li>
+
+                </ul><!-- Fin Vista Móvil Megamenú 2 -->
+
+
+                <!-- Vista Escritorio Megamenú de Productos 2 -->
+                <div class="desktop-megamenu">
+
+                  <div class="megamenu-tabs">
+                    <ul class="nav nav-tabs" role="tablist">
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="womens-tab" data-bs-toggle="tab" data-bs-target="#womens-content-1883" type="button" aria-selected="true" role="tab">MUJER</button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="mens-tab" data-bs-toggle="tab" data-bs-target="#mens-content-1883" type="button" aria-selected="false" tabindex="-1" role="tab">HOMBRE</button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="kids-tab" data-bs-toggle="tab" data-bs-target="#kids-content-1883" type="button" aria-selected="false" tabindex="-1" role="tab">NIÑOS</button>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <!-- Contenido de las Pestañas -->
+                  <div class="megamenu-content tab-content">
+
+                  <!-- Pestaña Mujer -->
+                  <div class="tab-pane fade show active" id="womens-content-1883" role="tabpanel" aria-labelledby="womens-tab">
+                    <div class="category-layout">
+                      <div class="categories-section">
+                        <div class="category-headers">
+                          <h4>Ropa</h4>
+                          <h4>Zapatos</h4>
+                          <h4>Accesorios</h4>
+                          <h4>Tallas Especiales</h4>
+                        </div>
+
+                        <div class="category-links">
+                          <div class="link-row">
+                            <a href="#">Camisas y Tops</a>
+                            <a href="#">Botas</a>
+                            <a href="#">Bolsos</a>
+                            <a href="#">Talla Grande</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Abrigos y Chaquetas</a>
+                            <a href="#">Sandalias</a>
+                            <a href="#">Gafas</a>
+                            <a href="#">Petite</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Ropa Interior</a>
+                            <a href="#">Tacones</a>
+                            <a href="#">Sombreros</a>
+                            <a href="#">Zapatos Anchos</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Sudaderas</a>
+                            <a href="#">Mocasines</a>
+                            <a href="#">Relojes</a>
+                            <a href="#">Zapatos Estrechos</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Vestidos</a>
+                            <a href="#">Pantuflas</a>
+                            <a href="#">Joyería</a>
+                            <a href="#"></a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Trajes de Baño</a>
+                            <a href="#">Zapatos Oxford</a>
+                            <a href="#">Cinturones</a>
+                            <a href="#"></a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Ver todo</a>
+                            <a href="#">Ver todo</a>
+                            <a href="#">Ver todo</a>
+                            <a href="#"></a>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="featured-section">
+                        <div class="featured-image">
+                          <img src="assets/img/product/product-f-1.webp" alt="Colección de Tacones para Mujer">
+                          <div class="featured-content">
+                            <h3>Colección<br>Bolsos<br>Mujer</h3>
+                            <a href="#" class="btn-shop">Comprar ahora</a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                      
+                  <!-- Pestaña Hombre -->
+                  <div class="tab-pane fade" id="mens-content-1883" role="tabpanel" aria-labelledby="mens-tab">
+                    <div class="category-layout">
+                      <div class="categories-section">
+                        <div class="category-headers">
+                          <h4>Ropa</h4>
+                          <h4>Zapatos</h4>
+                          <h4>Accesorios</h4>
+                          <h4>Tallas Especiales</h4>
+                        </div>
+
+                        <div class="category-links">
+                          <div class="link-row">
+                            <a href="#">Camisas y Polos</a>
+                            <a href="#">Zapatillas</a>
+                            <a href="#">Relojes</a>
+                            <a href="#">Grande y Alto</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Chaquetas y Abrigos</a>
+                            <a href="#">Botas</a>
+                            <a href="#">Cinturones</a>
+                            <a href="#">Slim Fit</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Ropa Interior</a>
+                            <a href="#">Mocasines</a>
+                            <a href="#">Corbatas</a>
+                            <a href="#">Zapatos Anchos</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Sudaderas con Capucha</a>
+                            <a href="#">Zapatos de Vestir</a>
+                            <a href="#">Billeteras</a>
+                            <a href="#">Tallas Extendidas</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Trajes</a>
+                            <a href="#">Sandalias</a>
+                            <a href="#">Gafas de Sol</a>
+                            <a href="#"></a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Ropa Deportiva</a>
+                            <a href="#">Pantuflas</a>
+                            <a href="#">Sombreros</a>
+                            <a href="#"></a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Ver todo</a>
+                            <a href="#">Ver todo</a>
+                            <a href="#">Ver todo</a>
+                            <a href="#"></a>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="featured-section">
+                        <div class="featured-image">
+                          <img src="assets/img/product/product-m-4.webp" alt="Colección de Calzado para Hombre">
+                          <div class="featured-content">
+                            <h3>Colección<br>Calzado<br>Hombre</h3>
+                            <a href="#" class="btn-shop">Comprar ahora</a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Pestaña Niños -->
+                  <div class="tab-pane fade" id="kids-content-1883" role="tabpanel" aria-labelledby="kids-tab">
+                    <div class="category-layout">
+                      <div class="categories-section">
+                        <div class="category-headers">
+                          <h4>Ropa</h4>
+                          <h4>Zapatos</h4>
+                          <h4>Accesorios</h4>
+                          <h4>Por Edad</h4>
+                        </div>
+
+                        <div class="category-links">
+                          <div class="link-row">
+                            <a href="#">Camisetas y Tops</a>
+                            <a href="#">Zapatillas</a>
+                            <a href="#">Morrales</a>
+                            <a href="#">Bebés (0-24 meses)</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Abrigos</a>
+                            <a href="#">Botas</a>
+                            <a href="#">Sombreros y Gorras</a>
+                            <a href="#">Niños pequeños (2-4 años)</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Pijamas</a>
+                            <a href="#">Sandalias</a>
+                            <a href="#">Medias</a>
+                            <a href="#">Niños (4-7 años)</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Sudaderas</a>
+                            <a href="#">Pantuflas</a>
+                            <a href="#">Guantes</a>
+                            <a href="#">Niños mayores (8-14 años)</a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Vestidos</a>
+                            <a href="#">Zapatos Escolares</a>
+                            <a href="#">Bufandas</a>
+                            <a href="#"></a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Trajes de Baño</a>
+                            <a href="#">Zapatos Deportivos</a>
+                            <a href="#">Accesorios para el Cabello</a>
+                            <a href="#"></a>
+                          </div>
+                          <div class="link-row">
+                            <a href="#">Ver todo</a>
+                            <a href="#">Ver todo</a>
+                            <a href="#">Ver todo</a>
+                            <a href="#"></a>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="featured-section">
+                        <div class="featured-image">
+                          <img src="assets/img/product/product-9.webp" alt="Novedades para Niños">
+                          <div class="featured-content">
+                            <h3>Novedades<br>Niños</h3>
+                            <a href="#" class="btn-shop">Comprar ahora</a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div><!-- Fin Vista Escritorio Megamenú 2 -->
+            </li><!-- Fin Megamenú de Productos 2 -->
+            <li><a href="contact.html">Contacto</a></li>
+          </ul>
+        </nav>
+            
+          </div>
+        </div>
+
+    <!-- Formulario de Búsqueda Móvil -->
+     <div class="collapse" id="mobileSearch">
+      <div class="container-fluid container-xl">
+        <form class="mobile-search-form">
+          <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" class="form-control" placeholder="Buscar productos...">
+          </div>
+        </form>
+      </div>
+    </div>
+    
+  </header>
+
+<div class="chat-container">  
+  <div class="chatbox">
+    <div class="site-header">Chatbot FAQ</div>
+    <div id="chatbox" class="messages"></div>
+    <div class="inputArea">
+      <input id="userInput" placeholder="Escribe aquí...">
+      <button onclick="sendMessage()">Enviar</button>
+    </div>
+  </div>
+</div>
+
+  <script>
+    let faq = {};
+    let primeraVez = true;
+
+    const sinonimos = {
+      pagos: ["pago", "pag", "facturacion", "quiero consultar pagos"],
+      horarios: ["hora", "horario", "tiempo", "agenda"],
+      envios: ["envio", "envioss", "enviosssss", "enviio", "delivery", "entrega", "shipping"],
+      devoluciones: ["devolver", "retorno", "cambio", "refund"],
+      contacto: ["telefono", "llamar", "soporte", "correo", "email"],
+      promociones: ["descuento", "oferta", "promo", "rebaja"]
+    };
+
+    function normalizar(texto) {
+      return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function distancia(a, b) {
+      const matrix = Array.from({length: a.length+1}, () => Array(b.length+1).fill(0));
+      for (let i=0; i<=a.length; i++) matrix[i][0] = i;
+      for (let j=0; j<=b.length; j++) matrix[0][j] = j;
+      for (let i=1; i<=a.length; i++) {
+        for (let j=1; j<=b.length; j++) {
+          const costo = a[i-1] === b[j-1] ? 0 : 1;
+          matrix[i][j] = Math.min(
+            matrix[i-1][j]+1,
+            matrix[i][j-1]+1,
+            matrix[i-1][j-1]+costo
+          );
+        }
+      }
+      return matrix[a.length][b.length];
+    }
+
+    function buscarRespuesta(texto) {
+      texto = normalizar(texto);
+      for (let clave in sinonimos) {
+        if (texto.includes(clave) || sinonimos[clave].some(s => texto.includes(s))) {
+          return faq[clave];
+        }
+      }
+      let mejor = null, mejorDist = Infinity;
+      for (let opcion in faq) {
+        const d = distancia(texto, opcion);
+        if (d < mejorDist) { mejorDist = d; mejor = opcion; }
+      }
+      if (mejorDist <= 3) return faq[mejor];
+      return "No entiendo 🤔. ¿Quizás quisiste decir horarios, pagos, envíos, devoluciones, contacto o promociones?";
+    }
+
+    function mostrarTyping() {
+      const chat = document.getElementById("chatbox");
+      const typing = document.createElement("div");
+      typing.className = "msg-bot";
+      typing.innerHTML = `<img class="avatar" src="https://i.pravatar.cc/32?u=bot"><div class="bubble">...</div>`;
+      chat.appendChild(typing);
+      chat.scrollTop = chat.scrollHeight;
+      setTimeout(() => typing.remove(), 1000);
+    }
+
+    function sendMessage(texto=null) {
+      const input = document.getElementById("userInput");
+      if (!texto) texto = input.value.trim();
+      if (!texto) return;
+      input.value = "";
+
+      const chat = document.getElementById("chatbox");
+      chat.innerHTML += `<div class="msg-user"><div class="bubble">${texto}</div><img class="avatar" src="https://i.pravatar.cc/32?u=user"></div>`;
+
+      mostrarTyping();
+
+      setTimeout(() => {
+        const respuesta = buscarRespuesta(texto);
+        chat.innerHTML += `<div class="msg-bot"><img class="avatar" src="https://i.pravatar.cc/32?u=bot"><div class="bubble">${respuesta}</div></div>`;
+        chat.scrollTop = chat.scrollHeight;
+        mostrarOpciones();
+      }, 1000);
+    }
+
+    function mostrarOpciones() {
+      let mensaje = primeraVez ? "Hola 👋 ¿Qué deseas consultar?" : "¿Qué más deseas consultar?";
+      primeraVez = false;
+      const chat = document.getElementById("chatbox");
+      chat.innerHTML += `<div class="msg-bot"><img class="avatar" src="https://i.pravatar.cc/32?u=bot"><div class="bubble">${mensaje}</div></div>`;
+      let botones = '<div class="quick-buttons">';
+      botones += `<button onclick="sendMessage('horarios')">🕒 Horarios</button>`;
+      botones += `<button onclick="sendMessage('pagos')">💳 Pagos</button>`;
+      botones += `<button onclick="sendMessage('envios')">🚚 Envíos</button>`;
+      botones += `<button onclick="sendMessage('devoluciones')">🔄 Devoluciones</button>`;
+      botones += `<button onclick="sendMessage('contacto')">📞 Contacto</button>`;
+      botones += `<button onclick="sendMessage('promociones')">🎉 Promociones</button>`;
+      botones += '</div>';
+      chat.innerHTML += botones;
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    document.getElementById("userInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        sendMessage();
+      }
+    });
+
+    fetch("faq.json")
+      .then(res => res.json())
+      .then(data => { faq = data; mostrarOpciones(); })
+      .catch(err => {
+        document.getElementById("chatbox").innerHTML =
+          `<div class="msg-bot"><div class="bubble">Error cargando FAQ 😢</div></div>`;
+        console.error("Error cargando FAQ:", err);
+      });
+  </script>
+
+</body>
+</html>
